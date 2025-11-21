@@ -102,23 +102,24 @@ import boto3
 
 import pandas as pd
 
-def load_from_dynamo(table_name, region="ap-south-1"):
-    dynamo = boto3.resource("dynamodb", region_name=region)
+    def load_from_dynamo(table_name, region="ap-south-1"):
     
-    table = dynamo.Table(table_name)
-
-    items = []
-    response = table.scan()
-    items.extend(response.get("Items", []))
-
-    while "LastEvaluatedKey" in response:
-        response = table.scan(ExclusiveStartKey=response["LastEvaluatedKey"])
+        dynamo = boto3.resource("dynamodb", region_name=region)
+        
+        table = dynamo.Table(table_name)
+    
+        items = []
+        response = table.scan()
         items.extend(response.get("Items", []))
-
-    return pd.DataFrame(items)
-
-df = load_from_dynamo("YourDynamoDBTable")
-print(df)
+    
+        while "LastEvaluatedKey" in response:
+            response = table.scan(ExclusiveStartKey=response["LastEvaluatedKey"])
+            items.extend(response.get("Items", []))
+    
+        return pd.DataFrame(items)
+    
+    df = load_from_dynamo("YourDynamoDBTable")
+    print(df)
 
 
 Extracted data was stored in a Pandas DataFrame for transformation.
@@ -139,45 +140,45 @@ Standardizing column formats
 
 Example transformation:
 
-df['start_date'] = pd.to_datetime(df['start_date'], errors='coerce')
-df['project_manager'] = df['project_manager'].astype(str).str.title()
-df['technologies'] = df['technologies'].apply(
-    lambda x: ', '.join(x) if isinstance(x, list) else x
-)
-df.drop_duplicates(inplace=True)
+    df['start_date'] = pd.to_datetime(df['start_date'], errors='coerce')
+    df['project_manager'] = df['project_manager'].astype(str).str.title()
+    df['technologies'] = df['technologies'].apply(
+        lambda x: ', '.join(x) if isinstance(x, list) else x
+    )
+    df.drop_duplicates(inplace=True)
 
 🗃️ Step 6 — Load Transformed Data into MySQL
 
 You connected to MySQL using mysql.connector:
 
-import mysql.connector
-
-conn = mysql.connector.connect(
-    host="localhost",
-    user="root",
-    password="yourpassword",
-    database="yourdb"
-)
+    import mysql.connector
+    
+    conn = mysql.connector.connect(
+        host="localhost",
+        user="root",
+        password="yourpassword",
+        database="yourdb"
+    )
 
 
 Then created a table and inserted data based on DataFrame schema:
 
-cursor.execute(f"DROP TABLE IF EXISTS {table_name}")
-
-create_sql = """
-CREATE TABLE projects (
-    project_id VARCHAR(255),
-    project_name VARCHAR(255),
-    start_date DATETIME,
-    end_date DATETIME,
-    technologies VARCHAR(255),
-    ...
-)
-"""
-cursor.execute(create_sql)
-
-cursor.executemany(insert_sql, data)
-conn.commit()
+    cursor.execute(f"DROP TABLE IF EXISTS {table_name}")
+    
+    create_sql = """
+    CREATE TABLE projects (
+        project_id VARCHAR(255),
+        project_name VARCHAR(255),
+        start_date DATETIME,
+        end_date DATETIME,
+        technologies VARCHAR(255),
+        ...
+    )
+    """
+    cursor.execute(create_sql)
+    
+    cursor.executemany(insert_sql, data)
+    conn.commit()
 
 
 Successfully loaded your transformed dataset into MySQL.
@@ -227,3 +228,4 @@ python load_mysql.py
 Sandeep Reddy
 
 Python | AWS | DynamoDB | MySQL | ETL Pipelines
+
