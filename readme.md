@@ -103,7 +103,6 @@ import boto3
 import pandas as pd
 
 def load_from_dynamo(table_name, region="ap-south-1"):
-
     dynamo = boto3.resource("dynamodb", region_name=region)
     
     table = dynamo.Table(table_name)
@@ -226,4 +225,5 @@ python load_mysql.py
 📄 Author
 
 Sandeep Reddy
+
 Python | AWS | DynamoDB | MySQL | ETL Pipelines
