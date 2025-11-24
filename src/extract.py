@@ -25,6 +25,5 @@ def load_from_dynamo(table_name, region="ap-southeast-2"):
     clean_items = [fix_decimals(i) for i in items]
     return pd.DataFrame(clean_items)
 
-# # Example use:
-# df = load_from_dynamo("customer")   # <-- put your table name
-# print(df)
+
+
